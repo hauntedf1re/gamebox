@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "size": 100,
+    "font": "mono",
+    "corners": "round",
+    "snowop": 50,
+    "motion": false,
+    "contrast": true,
+    "underline": false,
+    "clock": true,
+    "h24": true,
+    "seconds": true,
+    "date": true,
+    "tagline": "games so peak they wont get blocked.",
+    "tiles": true,
+    "recent": true
+  },
+  "theme": "void",
+  "snow": true,
+  "sites": []
+}
