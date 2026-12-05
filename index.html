@@ -76,6 +76,22 @@ footer{margin-top:28px;text-align:center;font-size:12px;opacity:.8}
 .load{position:absolute;inset:0;display:grid;place-content:center;color:#aaa;pointer-events:none}
 .load.done{display:none}
 @media(max-width:760px){.tiles{grid-template-columns:minmax(0,1fr)}.side{inset:auto 0 0 0;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--ln);padding:4px 8px}.mark{display:none}main{margin:0 0 70px}#player{top:calc(50% - 35px);left:50%;width:calc(100vw - 16px);height:calc(100vh - 90px)}}
+#site{width:100%;height:62vh;margin-top:14px;border:1px solid var(--ln);border-radius:12px;background:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.row .field{flex:1;min-width:180px;width:auto}
+.yt{max-width:760px;margin:12vh auto 0;text-align:center}
+.yt h2{font-size:clamp(44px,8vw,72px);margin-bottom:28px}
+.yt .field{max-width:460px;padding:12px 20px;border-radius:999px}
+.yt .mu{max-width:470px;margin:16px auto}
+#yv{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+@media(max-width:760px){.nav{min-width:0;font-size:10px}}
+.yt.playing{max-width:none;margin:0}
+.yt.playing h2,.yt.playing .mu{display:none}
+.yt.playing .field{max-width:none}
+.yt.playing p{margin:8px 0}
+.yt.playing #yv{height:calc(100vh - 190px);aspect-ratio:auto;border-radius:10px}
+.yt.playing~footer{display:none}
+@media(max-width:760px){.yt.playing #yv{height:calc(100vh - 230px)}}
 </style>
 </head>
 <body>
@@ -84,6 +100,9 @@ footer{margin-top:28px;text-align:center;font-size:12px;opacity:.8}
   <svg class="mark" viewBox="0 0 24 24" style="width:30px;height:30px"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12h8M12 8v8"/></svg>
   <a class="nav" href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</a>
   <a class="nav" href="#games" data-v="games"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M16 11h.1M18 14h.1"/></svg>Games</a>
+  <a class="nav" href="#browser" data-v="browser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Google</a>
+  <a class="nav" href="#youtube" data-v="youtube"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>YouTube</a>
+  <a class="nav" href="#admin" data-v="admin"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Admin</a>
   <a class="nav" href="#themes" data-v="themes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8l6-2M12 13l9-3M12 18l7-4"/></svg>Themes</a>
 </nav>
 <main>
@@ -102,6 +121,31 @@ footer{margin-top:28px;text-align:center;font-size:12px;opacity:.8}
     <input id="q" class="field" type="search" placeholder="Search games" aria-label="Search games">
     <nav class="chips" id="chips" aria-label="Categories"></nav>
     <div class="grid" id="grid"></div><p class="mu" id="empty" hidden></p>
+  </section>
+  <section id="v-browser" class="wrap panel" hidden>
+    <h2>Google</h2><p class="mu">Loads over your own internet connection. Some pages won't open inside the box. Use "Open in new tab" if one stays blank.</p>
+    <form id="uf" class="row"><input id="url" class="field" placeholder="Search Google" aria-label="Search Google"><button class="pill">Search</button><button type="button" class="ghost" id="ut">Open in new tab</button><button type="button" class="ghost" id="ufs">Fullscreen</button></form>
+    <div class="chips" id="sites" aria-label="Verified sites"></div>
+    <iframe id="site" title="Website viewer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allowfullscreen></iframe>
+  </section>
+  <section id="v-youtube" class="yt" hidden>
+    <h2>YouTube</h2>
+    <input id="yl" class="field" placeholder="Paste a YouTube link or video ID" aria-label="YouTube link or video ID" autocomplete="off">
+    <p class="mu">Paste a video link and press Enter. Playback uses YouTube's official embedded player, so search, sign-in and videos whose owners disable embedding are not available here.</p>
+    <p id="ym" role="status"></p>
+    <iframe id="yv" title="YouTube video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+    <p><a id="yo" class="ghost" target="_blank" rel="noopener" hidden>Watch on YouTube</a></p>
+  </section>
+  <section id="v-admin" class="wrap panel" hidden>
+    <h2>Admin</h2>
+    <form id="lockf" class="row"><input id="code" class="field" type="password" inputmode="numeric" maxlength="3" placeholder="3-digit code" aria-label="3-digit code" autocomplete="off"><button class="pill">Unlock</button></form>
+    <div id="panel" hidden>
+      <p class="mu">Sites you verify are saved in this browser only.</p>
+      <form id="addf" class="row"><input id="sn" class="field" placeholder="Name" aria-label="Site name" required><input id="su" class="field" placeholder="Address" aria-label="Site address" required><button class="pill">Verify site</button></form>
+      <div id="vlist"></div>
+      <button class="ghost" id="relock">Lock</button>
+    </div>
+    <p class="mu" id="msg" role="status"></p>
   </section>
   <section id="v-themes" class="wrap panel" hidden>
     <h2>Themes</h2><p class="mu">Your choice is saved on this device.</p>
@@ -172,8 +216,14 @@ document.addEventListener("click",e=>{
 $("#q").addEventListener("input",e=>{q=e.target.value;render()});
 addEventListener("hashchange",route);
 
+/* Run on button click or Enter, because some file previews block real form submits */
+function onSubmit(sel,fn){
+  const form=$(sel),run=e=>{e.preventDefault();fn({preventDefault(){},target:form})};
+  form.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.type!=="button")run(e)});
+  form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT")run(e)});
+}
 const THEMES=[["frost","Frost"],["midnight","Midnight"],["blossom","Blossom"],["forest","Forest"],["sunset","Sunset"],["mono","Mono"]];
-const VIEWS=["home","games","themes"];
+const VIEWS=["home","games","browser","youtube","admin","themes"];
 function view(v){
   VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);
   document.querySelectorAll(".nav").forEach(n=>n.dataset.v===v?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
@@ -203,10 +253,66 @@ $("#snowon").checked=snow;$("#snowon").onchange=e=>{snow=e.target.checked;st.set
 
 /* Clear any API key saved by an earlier version */
 try{localStorage.removeItem("gb.key");localStorage.removeItem("gb.model")}catch{}
+
+/* Google only, loaded directly with no proxy. igu=1 is an unofficial setting that lets Google load in a frame. */
+const address=()=>{const t=$("#url").value.trim();return t?"https://www.google.com/search?igu=1&q="+encodeURIComponent(t):"https://www.google.com/webhp?igu=1"};
+const openGoogle=()=>{if(location.hash==="#browser"&&!$("#site").getAttribute("src"))$("#site").src=address()};
+addEventListener("hashchange",openGoogle);openGoogle();
+onSubmit("#uf",()=>$("#site").src=address());
+$("#ut").onclick=()=>window.open($("#site").getAttribute("src")||address(),"_blank","noopener");
+$("#ufs").onclick=()=>$("#site").requestFullscreen?.();
+
+/* Admin: change the code here. Anyone who reads this file can see it. */
+const ADMIN_CODE="676";
+let sites=st.get("gb.sites",[]);
+function drawSites(){
+  $("#sites").textContent="";$("#vlist").textContent="";
+  const chip=(label,url)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;b.onclick=()=>$("#site").src=url;$("#sites").append(b)};
+  chip("Google","https://www.google.com/webhp?igu=1");
+  sites.forEach(([n,u],i)=>{
+    chip(n,u);
+    const r=document.createElement("p"),t=document.createElement("span"),x=document.createElement("button");
+    r.className="row";t.textContent=n+" ("+u+")";x.className="ghost";x.textContent="Remove";
+    x.onclick=()=>{sites.splice(i,1);st.set("gb.sites",sites);$("#site").src="https://www.google.com/webhp?igu=1";drawSites()};
+    r.append(t,x);$("#vlist").append(r);
+  });
+}
+const lock=open=>{$("#panel").hidden=!open;$("#lockf").hidden=open;$("#code").value="";$("#msg").textContent=""};
+onSubmit("#lockf",()=>{if($("#code").value.trim()===ADMIN_CODE)lock(true);else{$("#code").value="";$("#msg").textContent="Wrong code."}});
+$("#relock").onclick=()=>lock(false);
+addEventListener("hashchange",()=>{if(location.hash!=="#admin")lock(false)});
+onSubmit("#addf",e=>{
+  e.preventDefault();
+  let u=$("#su").value.trim();if(!/^https?:\/\//i.test(u))u="https://"+u;
+  try{u=new URL(u).href}catch{return $("#msg").textContent="That address is not valid."}
+  const n=$("#sn").value.trim();if(!n)return;
+  sites.push([n,u]);st.set("gb.sites",sites);e.target.reset();$("#msg").textContent="";drawSites();
+});
+drawSites();
+
+/* YouTube: official embedded player */
+function videoId(t){
+  t=t.trim();if(/^[\w-]{11}$/.test(t))return t;
+  try{
+    const u=new URL(/^https?:\/\//i.test(t)?t:"https://"+t),h=u.hostname.replace(/^(www|m|music)\./,""),p=u.pathname.split("/");
+    const id=h==="youtu.be"?p[1]:h==="youtube.com"?u.searchParams.get("v")||(["shorts","embed","live"].includes(p[1])?p[2]:""):"";
+    return /^[\w-]{11}$/.test(id||"")?id:"";
+  }catch{return""}
+}
+$("#yl").addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  const id=videoId($("#yl").value);
+  if(!id){$("#ym").textContent="That doesn't look like a YouTube video link.";return}
+  const file=location.protocol==="file:";
+  $("#ym").textContent=file?"YouTube's player usually won't run from a downloaded file. Use the button below.":"";
+  $("#v-youtube").classList.toggle("playing",!file);$("#yv").hidden=file;if(!file)$("#yv").src="https://www.youtube.com/embed/"+id;
+  $("#yo").href="https://www.youtube.com/watch?v="+id;$("#yo").hidden=false;
+});
+addEventListener("hashchange",()=>{if(location.hash!=="#youtube"){$("#yv").removeAttribute("src");$("#yv").hidden=true;$("#v-youtube").classList.remove("playing")}});
 document.title=SITE;$(".logo").textContent=SITE;
 $("#count").textContent="Welcome back. Pick a game and have fun.";
 $("#gn").textContent=G.length+" browser games";
-$("#hs").addEventListener("submit",e=>{e.preventDefault();q=$("#q").value=$("#hq").value;cat="All";render();location.hash="games"});
+onSubmit("#hs",()=>{q=$("#q").value=$("#hq").value;cat="All";render();location.hash="games"});
 setTheme(st.get("gb.theme","frost"));render();route();
 </script>
 </body>
