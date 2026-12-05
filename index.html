@@ -141,9 +141,18 @@ html.underline .orb,html.underline .rec span{text-decoration:underline}
 .badge{padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--fd);opacity:.55}
 .badge.got{opacity:1;border-color:var(--ac)}
 .badge small{display:block;color:var(--mu)}
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.85);backdrop-filter:blur(14px)}
+#gate .panel{width:min(380px,100%);text-align:center}
+#gate .field{margin:18px 0;text-align:center;font-size:28px;letter-spacing:.5em}
+body.gated{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <form id="gatef" class="panel"><h2 id="gt">What's the code?</h2>
+    <input id="gc" class="field" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="4-digit code" autocomplete="off" autofocus>
+    <button class="pill">Enter</button><p id="gm" role="alert"></p></form>
+</div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <nav class="side" aria-label="Main">
   <span class="mark" aria-hidden="true">S</span>
@@ -270,7 +279,7 @@ function launch(g){
 }
 function shut(){cur=null;pushed=false;$("#frame")?.remove();$("#player").hidden=true;document.body.classList.remove("lock")}
 function play(id){if(location.hash==="#"+id)return launch(G.find(g=>g.id===id));pushed=true;location.hash=id}
-function route(){const h=location.hash.slice(1),g=G.find(x=>x.id===h);if(g)return launch(g);shut();view(VIEWS.includes(h)?h:"home")}
+function route(){if(!unlocked)return view('home');const h=location.hash.slice(1),g=G.find(x=>x.id===h);if(g)return launch(g);shut();view(VIEWS.includes(h)?h:"home")}
 function closeG(){if(pushed)history.back();else{history.replaceState(null,"",location.pathname+location.search);shut()}}
 const act={
   reload(){$("#ld").classList.remove("done");mount(cur)},
@@ -511,6 +520,17 @@ function sortGames(list){
   return by?[...list].sort(by):list;
 }
 $("#pick").onclick=()=>{const c=[...document.querySelectorAll("#grid [data-p]")];if(c.length)play(c[Math.floor(Math.random()*c.length)].dataset.p)};
+
+/* Entry code for the whole site. Anyone who reads this file can see it. */
+const SITE_CODE="0102";
+let unlocked=false;try{unlocked=sessionStorage.getItem("sx.ok")===SITE_CODE}catch{}
+const behind=["main",".side","#player"].map($);
+function setGate(){$("#gate").hidden=unlocked;behind.forEach(e=>e.inert=!unlocked);document.body.classList.toggle("gated",!unlocked)}
+onSubmit("#gatef",()=>{
+  if($("#gc").value===SITE_CODE){unlocked=true;try{sessionStorage.setItem("sx.ok",SITE_CODE)}catch{}setGate();route()}
+  else{$("#gc").value="";$("#gm").textContent="Wrong code. Try again.";$("#gc").focus()}
+});
+setGate();if(!unlocked)$("#gc").focus();
 document.title=SITE;$(".logo").textContent=SITE;
 $("#count").textContent="pick something fun.";
 onSubmit("#hs",()=>{q=$("#q").value=$("#hq").value;cat="All";render();location.hash="games"});
