@@ -131,6 +131,16 @@ html[data-corners=round] :is(.panel,.sec,.card img,.rec img,.field,.sbar,#player
 html.motion *{transition:none!important;animation:none!important}
 html.contrast{--mu:var(--tx)}
 html.underline .orb,html.underline .rec span{text-decoration:underline}
+#banner{max-width:760px;margin:0 auto 16px;padding:10px 16px;text-align:center;background:var(--fd);border:1px solid var(--ac);border-radius:12px;overflow-wrap:anywhere}
+.tools{margin-top:12px}
+.tools .field{flex:0 1 240px}
+#daybox{margin-top:32px}
+#day{display:flex;justify-content:center}
+#ach{margin:28px auto 0;max-width:620px}
+#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px;text-align:left}
+.badge{padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--fd);opacity:.55}
+.badge.got{opacity:1;border-color:var(--ac)}
+.badge small{display:block;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -145,6 +155,7 @@ html.underline .orb,html.underline .rec span{text-decoration:underline}
   <a class="nav" href="#themes" data-v="themes" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></a>
 </nav>
 <main>
+  <p id="banner" role="status" hidden></p>
   <section id="v-home" class="home">
     <h1 class="logo"></h1>
     <p id="count"></p>
@@ -158,10 +169,13 @@ html.underline .orb,html.underline .rec span{text-decoration:underline}
       <a class="orb" href="#themes"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8l6-2M12 13l9-3M12 18l7-4"/></svg></i>Settings</a>
       <a class="orb" href="#admin"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></i>Admin</a>
     </div>
+    <div id="daybox"><p class="label">Game of the day</p><div id="day"></div></div>
     <div id="recentbox" hidden><p class="label">Recently played</p><div id="recent"></div></div>
+    <details id="ach"><summary>Achievements <span id="achn"></span></summary><div id="badges"></div></details>
   </section>
   <section id="v-games" class="wrap panel" hidden>
     <input id="q" class="field" type="search" placeholder="Search games" aria-label="Search games">
+    <div class="row tools"><select id="sort" class="field" aria-label="Sort games"><option value="default">Default order</option><option value="az">A to Z</option><option value="za">Z to A</option><option value="fav">Favorites first</option><option value="recent">Recently played first</option></select><button type="button" class="pill" id="pick">Surprise me from this list</button></div>
     <nav class="chips" id="chips" aria-label="Categories"></nav>
     <div class="grid" id="grid"></div><p class="mu" id="empty" hidden></p>
   </section>
@@ -186,6 +200,8 @@ html.underline .orb,html.underline .rec span{text-decoration:underline}
       <p class="mu">Sites you verify are saved in this browser only.</p>
       <form id="addf" class="row"><input id="sn" class="field" placeholder="Name" aria-label="Site name" required><input id="su" class="field" placeholder="Address" aria-label="Site address" required><button class="pill">Verify site</button></form>
       <div id="vlist"></div>
+      <h3>Announcement banner</h3>
+      <input class="field" data-s="banner" maxlength="140" placeholder="Message to show visitors (leave empty to hide)" aria-label="Announcement banner">
       <h3>Defaults for everyone</h3>
       <p class="mu">Set things up how you want them in Settings and in the list above, then download the file. Upload it to Vercel next to index.html to apply it for visitors.</p>
       <p><button type="button" class="pill" id="pub">Download sentix-config.json</button></p>
@@ -198,7 +214,7 @@ html.underline .orb,html.underline .rec span{text-decoration:underline}
     <input id="sq" class="field" type="search" placeholder="Search settings..." aria-label="Search settings">
     <details class="sec" open><summary>Look and feel</summary>
       <div class="themes" id="themes"></div>
-      <label class="opt">Text size <output data-o="size"></output><input type="range" data-s="size" min="80" max="130" step="5"></label><label class="opt">Font style<select class="field" data-s="font"><option value="default">Default</option><option value="system">System</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="rounded">Rounded</option></select></label><label class="opt">Corner style<select class="field" data-s="corners"><option value="default">Default</option><option value="sharp">Sharp</option><option value="round">Extra round</option></select></label><label class="opt">Falling snow<input type="checkbox" class="sw" id="snowon"></label><label class="opt">Snow opacity <output data-o="snowop"></output><input type="range" data-s="snowop" min="10" max="100" step="5"></label>
+      <label class="opt">Text size <output data-o="size"></output><input type="range" data-s="size" min="80" max="130" step="5"></label><label class="opt">Font style<select class="field" data-s="font"><option value="default">Default</option><option value="system">System</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="rounded">Rounded</option></select></label><label class="opt">Corner style<select class="field" data-s="corners"><option value="default">Default</option><option value="sharp">Sharp</option><option value="round">Extra round</option></select></label><label class="opt">Background<select class="field" data-s="bg"><option value="snow">Snow</option><option value="stars">Stars</option><option value="rain">Rain</option><option value="picture">My picture</option></select></label><label class="opt">Choose a background picture<input type="file" id="bgfile" accept="image/*"></label><p id="bgm" role="status"></p><label class="opt">Animated effects<input type="checkbox" class="sw" id="snowon"></label><label class="opt">Effect opacity <output data-o="snowop"></output><input type="range" data-s="snowop" min="10" max="100" step="5"></label>
     </details>
     <details class="sec"><summary>Accessibility</summary>
       <label class="opt">Reduce motion<input type="checkbox" class="sw" data-s="motion"></label><label class="opt">Higher contrast text<input type="checkbox" class="sw" data-s="contrast"></label><label class="opt">Underline links and buttons on home<input type="checkbox" class="sw" data-s="underline"></label>
@@ -237,7 +253,7 @@ function render(){
   $("#chips").innerHTML=["All","Favorites",...[...new Set(G.map(g=>g.cat))].sort()].map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c==="Favorites"?`Favorites (${favs.length})`:c}</button>`).join("");
   const t=q.trim().toLowerCase();
   const list=G.filter(g=>(cat==="All"||(cat==="Favorites"?favs.includes(g.id):g.cat===cat))&&(!t||(g.name+" "+g.cat+" "+g.d).toLowerCase().includes(t)));
-  $("#grid").innerHTML=list.map(card).join("");
+  $("#grid").innerHTML=sortGames(list).map(card).join("");
   const e=$("#empty");e.hidden=list.length>0;
   e.textContent=cat==="Favorites"&&!t?"No favorites yet. Tap the heart on a game to save it.":"No games match. Clear the search or pick another category.";
 }
@@ -294,7 +310,7 @@ function setTheme(t,save=true){
 $("#themes").innerHTML=THEMES.map(([id,n])=>`<button class="swatch" data-t="${id}"><span data-theme="${id}" style="background:linear-gradient(135deg,var(--bg1) 40%,var(--pn) 40% 75%,var(--ac) 75%)"></span>${n}</button>`).join("");
 
 /* Clock and snow */
-const DEF={size:100,font:"default",corners:"default",snowop:75,motion:false,contrast:false,underline:false,clock:true,h24:true,seconds:false,date:true,tagline:"",tiles:true,recent:true};
+const DEF={size:100,font:"default",corners:"default",snowop:75,motion:false,contrast:false,underline:false,bg:"snow",banner:"",clock:true,h24:true,seconds:false,date:true,tagline:"",tiles:true,recent:true};
 let U=st.get("sx.set",{}),S={...DEF,...U};
 const tick=()=>{const d=new Date(),o={hour:"2-digit",minute:"2-digit",hourCycle:S.h24?"h23":"h12"};if(S.seconds)o.second="2-digit";$("#clock").textContent=d.toLocaleTimeString([],o);$("#date").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})};
 tick();setInterval(tick,1000);
@@ -306,7 +322,14 @@ const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:1+Ma
   cx.clearRect(0,0,cv.width,cv.height);
   if(snow&&!S.motion&&!cur){
     cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--snow");cx.globalAlpha=S.snowop/100;
-    for(const f of flakes){f.y=(f.y+f.s)%1;cx.beginPath();cx.arc(f.x*cv.width,f.y*cv.height,f.r,0,7);cx.fill()}
+    const t=performance.now()/700;
+    if(S.bg!=="picture")flakes.forEach((f,i)=>{
+      const x=f.x*cv.width;
+      if(S.bg==="rain"){f.y=(f.y+f.s*14)%1;cx.fillRect(x,f.y*cv.height,1.5,8+f.r*4);return}
+      if(S.bg==="stars")cx.globalAlpha=S.snowop/100*(.25+.75*Math.abs(Math.sin(t*(.3+f.r/6)+i)));
+      else f.y=(f.y+f.s)%1;
+      cx.beginPath();cx.arc(x,f.y*cv.height,S.bg==="stars"?f.r*.6:f.r,0,7);cx.fill();
+    });
   }
   requestAnimationFrame(fall);
 })();
@@ -378,7 +401,9 @@ function drawRecent(){
   $("#recentbox").hidden=!list.length||!S.recent;
   $("#recent").innerHTML=list.map(g=>`<button class="rec" data-p="${g.id}">${g.img?`<img src="${IMG[g.img]}" alt="">`:`<span class="ph"></span>`}<span>${esc(g.name)}</span></button>`).join("");
 }
-function addRecent(id){st.set("gb.recent",[id,...st.get("gb.recent",[]).filter(x=>x!==id)].slice(0,6));drawRecent()}
+function addRecent(id){
+  const p=st.get("sx.played",[]);if(!p.includes(id))st.set("sx.played",[...p,id]);
+  st.set("sx.plays",st.get("sx.plays",0)+1);st.set("gb.recent",[id,...st.get("gb.recent",[]).filter(x=>x!==id)].slice(0,6));drawRecent()}
 
 /* Settings */
 const FONTS={default:"Oxanium,system-ui,sans-serif",system:"system-ui,sans-serif",serif:"Georgia,serif",mono:"ui-monospace,Consolas,monospace",rounded:"ui-rounded,'Trebuchet MS',sans-serif"};
@@ -392,7 +417,7 @@ function applySettings(){
   $("#count").textContent=S.tagline||"pick something fun.";
   document.querySelectorAll("[data-s]").forEach(e=>{if(e.type==="checkbox")e.checked=!!S[e.dataset.s];else if(document.activeElement!==e)e.value=S[e.dataset.s]});
   document.querySelectorAll("[data-o]").forEach(o=>o.textContent=S[o.dataset.o]+"%");
-  tick();drawRecent();
+  tick();drawRecent();drawBackground();drawBanner();drawHome();
 }
 document.querySelectorAll("[data-s]").forEach(e=>e.addEventListener("input",()=>{
   const k=e.dataset.s;S[k]=U[k]=e.type==="checkbox"?e.checked:e.type==="range"?+e.value:e.value;st.set("sx.set",U);applySettings();
@@ -427,7 +452,7 @@ $("#reset").onclick=()=>{
 
 /* Site-wide defaults. sentix-config.json sits next to index.html; a visitor's own choices still win. */
 $("#pub").onclick=()=>{
-  const cfg={settings:S,theme:document.documentElement.dataset.theme,snow,sites};
+  const cfg={settings:{...S,bg:S.bg==="picture"?"snow":S.bg},theme:document.documentElement.dataset.theme,snow,sites};
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));a.download="sentix-config.json";a.click();
 };
 async function loadDefaults(){
@@ -443,6 +468,49 @@ async function loadDefaults(){
     applySettings();
   }catch{}
 }
+
+/* Backgrounds */
+function drawBackground(){
+  const pic=st.get("sx.pic",""),ok=S.bg==="picture"&&typeof pic==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(pic),s=document.body.style;
+  s.backgroundImage=ok?`url("${pic}")`:"";s.backgroundSize=ok?"cover":"";s.backgroundPosition=ok?"center":"";
+}
+$("#bgfile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    try{localStorage.setItem("sx.pic",JSON.stringify(c.toDataURL("image/jpeg",.8)))}catch{return $("#bgm").textContent="That picture could not be saved. Try a smaller one."}
+    S.bg=U.bg="picture";st.set("sx.set",U);$("#bgm").textContent="";applySettings();
+  };
+  im.onerror=()=>$("#bgm").textContent="That picture could not be opened.";
+  im.src=url;
+};
+
+/* Banner */
+function drawBanner(){$("#banner").textContent=S.banner;$("#banner").hidden=!S.banner}
+
+/* Game of the day and achievements */
+function drawHome(){
+  const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),g=G[(n*17)%G.length];
+  $("#day").innerHTML=`<button class="rec" data-p="${g.id}">${g.img?`<img src="${IMG[g.img]}" alt="">`:`<span class="ph"></span>`}<span>${esc(g.name)}</span></button>`;
+  const played=st.get("sx.played",[]),plays=st.get("sx.plays",0),cats=new Set(G.filter(x=>played.includes(x.id)).map(x=>x.cat)).size;
+  const list=[["First steps","Play a game",played.length,1],["Explorer","Try 10 different games",played.length,10],["Completionist","Try 25 different games",played.length,25],["All-rounder","Try 5 categories",cats,5],["Regular","Start 50 games",plays,50],["Collector","Favorite 5 games",favs.length,5]];
+  $("#achn").textContent=list.filter(a=>a[2]>=a[3]).length+"/"+list.length;
+  $("#badges").innerHTML=list.map(([t,w,have,need])=>`<div class="badge${have>=need?" got":""}"><b>${have>=need?"★":"☆"} ${t}</b><small>${w} (${Math.min(have,need)}/${need})</small></div>`).join("");
+}
+addEventListener("hashchange",drawHome);
+
+/* Sort, and surprise from the current list */
+$("#sort").value=st.get("sx.sort","default");
+$("#sort").onchange=e=>{st.set("sx.sort",e.target.value);render()};
+function sortGames(list){
+  const v=$("#sort").value,r=st.get("gb.recent",[]),rank=g=>{const i=r.indexOf(g.id);return i<0?99:i};
+  const by={az:(a,b)=>a.name.localeCompare(b.name),za:(a,b)=>b.name.localeCompare(a.name),fav:(a,b)=>favs.includes(b.id)-favs.includes(a.id),recent:(a,b)=>rank(a)-rank(b)}[v];
+  return by?[...list].sort(by):list;
+}
+$("#pick").onclick=()=>{const c=[...document.querySelectorAll("#grid [data-p]")];if(c.length)play(c[Math.floor(Math.random()*c.length)].dataset.p)};
 document.title=SITE;$(".logo").textContent=SITE;
 $("#count").textContent="pick something fun.";
 onSubmit("#hs",()=>{q=$("#q").value=$("#hq").value;cat="All";render();location.hash="games"});
