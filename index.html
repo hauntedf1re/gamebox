@@ -170,6 +170,16 @@ html[data-corners=round] :is(.mp-main,#mp-list){border-radius:28px}
 .mp-h[data-e=tl],.mp-h[data-e=tr],.mp-h[data-e=bl],.mp-h[data-e=br]{width:16px;height:16px}
 .mp-h[data-e=tl]{top:-6px;left:-6px;cursor:nwse-resize}.mp-h[data-e=br]{bottom:-6px;right:-6px;cursor:nwse-resize}
 .mp-h[data-e=tr]{top:-6px;right:-6px;cursor:nesw-resize}.mp-h[data-e=bl]{bottom:-6px;left:-6px;cursor:nesw-resize}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;flex-direction:column;gap:10px;width:min(340px,calc(100vw - 32px));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;color:var(--tx);box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .35s ease-out;transition:opacity .25s,transform .25s}
+html[data-corners=round] .toast{border-radius:28px}
+.toast.out{opacity:0;transform:translateX(24px)}
+.toast i{width:38px;height:38px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-style:normal;font-size:18px;flex:none}
+.toast div{flex:1;min-width:0}.toast small,.toast span{display:block;color:var(--mu);font-size:12px}.toast b{display:block}
+.toast button{color:var(--mu);font-size:18px;width:26px;height:26px;flex:none}.toast button:hover{color:var(--ac)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}}
+.mp-main{user-select:none}.mp-t{cursor:grab;touch-action:none}.mp-t:active{cursor:grabbing}
+@media(max-width:720px){#toasts{bottom:76px}}
 </style>
 </head>
 <body>
@@ -235,6 +245,7 @@ html[data-corners=round] :is(.mp-main,#mp-list){border-radius:28px}
       <p class="mu">Sites you verify are saved in this browser only.</p>
       <form id="addf" class="row"><input id="sn" class="field" placeholder="Name" aria-label="Site name" required><input id="su" class="field" placeholder="Address" aria-label="Site address" required><button class="pill">Verify site</button></form>
       <div id="vlist"></div>
+      <p><button type="button" class="ghost" id="ach-test">Preview achievement notification</button></p>
       <h3>Music</h3>
       <p class="mu">Songs play in the bottom-left player. Paste a direct https link to an audio file, or upload one (mp3, ogg or wav, up to 3 MB; needs the publish password from the box further down). Click Publish live to make the list public.</p>
       <form id="mu-form"><div class="row"><input id="mu-t" class="field" maxlength="50" placeholder="Song title" aria-label="Song title"><input id="mu-s" class="field" maxlength="50" placeholder="Artist or note (optional)" aria-label="Artist"></div><input id="mu-u" class="field" placeholder="https://example.com/song.mp3" aria-label="Audio link"><label class="opt">Or upload an audio file<input id="mu-f" class="field" type="file" accept="audio/*"></label><p><button class="pill">Add song</button></p></form>
@@ -273,6 +284,7 @@ html[data-corners=round] :is(.mp-main,#mp-list){border-radius:28px}
   </section>
   <footer>Games belong to their creators.</footer>
 </main>
+<div id="toasts" aria-live="polite"></div>
 <div id="mp" hidden><div class="mp-h" data-e="t"></div><div class="mp-h" data-e="b"></div><div class="mp-h" data-e="l"></div><div class="mp-h" data-e="r"></div><div class="mp-h" data-e="tl"></div><div class="mp-h" data-e="tr"></div><div class="mp-h" data-e="bl"></div><div class="mp-h" data-e="br"></div><div id="mp-list" hidden></div><div class="mp-main"><button class="mp-b" id="mp-prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="mp-p" id="mp-play" aria-label="Play or pause"></button><button class="mp-b" id="mp-next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="mp-t"><b id="mp-title"></b><small id="mp-sub"></small></div><input id="mp-vol" type="range" min="0" max="1" step="0.01" aria-label="Volume"><button class="mp-b" id="mp-more" aria-label="Song list" aria-expanded="false">+</button></div></div>
 <div id="player" hidden>
   <div class="bar"><strong id="pt"></strong><button class="ghost" data-b="reload">Reload</button><button class="ghost" data-b="tab">New tab</button><button class="ghost" data-b="mus" id="musb">Music</button><button class="ghost" data-b="err" id="errb">Errors</button><button class="ghost" data-b="fs">Fullscreen</button><button class="pill" data-b="close">Close</button></div>
@@ -558,6 +570,7 @@ function drawHome(){
   $("#day").innerHTML=`<button class="rec" data-p="${g.id}">${g.img?`<img src="${IMG[g.img]}" alt="">`:`<span class="ph"></span>`}<span>${esc(g.name)}</span></button>`;
   const played=st.get("sx.played",[]),plays=st.get("sx.plays",0),cats=new Set(G.filter(x=>played.includes(x.id)).map(x=>x.cat)).size;
   const list=[["First steps","Play a game",played.length,1],["Explorer","Try 10 different games",played.length,10],["Completionist","Try 25 different games",played.length,25],["All-rounder","Try 5 categories",cats,5],["Regular","Start 50 games",plays,50],["Collector","Favorite 5 games",favs.length,5]];
+  achCheck(list);
   $("#achn").textContent=list.filter(a=>a[2]>=a[3]).length+"/"+list.length;
   $("#badges").innerHTML=list.map(([t,w,have,need])=>`<div class="badge${have>=need?" got":""}"><b>${have>=need?"★":"☆"} ${t}</b><small>${w} (${Math.min(have,need)}/${need})</small></div>`).join("");
 }
@@ -731,6 +744,34 @@ mpEl.addEventListener("dblclick",e=>{if(!e.target.closest("[data-e]"))return;["w
   mpEl.style.left=clamp(b.l,0,innerWidth-120)+"px";mpEl.style.bottom=clamp(b.b,0,innerHeight-80)+"px";
   if(b.w)mpEl.style.width=clamp(b.w,MP_MIN,innerWidth-16)+"px";
   if(b.h){mpEl.classList.add("sized");mpEl.style.height=clamp(b.h,64,innerHeight-16)+"px"}}}
+/* Achievement notifications (bottom right) and moving the music player */
+var achReady=false;
+function toast(title,desc){
+  const c=$("#toasts"),t=document.createElement("div"),i=document.createElement("i"),b=document.createElement("div"),sm=document.createElement("small"),ti=document.createElement("b"),de=document.createElement("span"),x=document.createElement("button");
+  t.className="toast";t.setAttribute("role","status");i.textContent="\u2605";sm.textContent="Achievement unlocked";ti.textContent=title;de.textContent=desc;x.type="button";x.textContent="\u00d7";x.setAttribute("aria-label","Dismiss");
+  b.append(sm,ti,de);t.append(i,b,x);c.append(t);
+  const close=()=>{t.classList.add("out");setTimeout(()=>t.remove(),260)};x.onclick=close;setTimeout(close,7000);
+  while(c.children.length>3)c.firstChild.remove();
+}
+function achCheck(list){
+  const got=list.filter(a=>a[2]>=a[3]),seen=st.get("sx.achseen",null);
+  if(seen===null||!achReady){st.set("sx.achseen",[...new Set([...(seen||[]),...got.map(a=>a[0])])]);return}
+  const fresh=got.filter(a=>!seen.includes(a[0]));if(!fresh.length)return;
+  st.set("sx.achseen",[...seen,...fresh.map(a=>a[0])]);
+  fresh.forEach((a,i)=>setTimeout(()=>toast(a[0],a[1]),i*600));
+}
+$("#ach-test").onclick=()=>toast("Example","This is what an unlocked achievement looks like.");
+document.addEventListener("click",e=>{if(e.target.closest("[data-f]"))setTimeout(drawHome,0)});
+addEventListener("hashchange",()=>setTimeout(drawHome,300));
+mpEl.addEventListener("pointerdown",e=>{
+  if(e.target.closest("[data-e],button,input")||!e.target.closest(".mp-main"))return;
+  e.preventDefault();
+  const r=mpEl.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,bt0=innerHeight-r.bottom,el=e.target;
+  el.setPointerCapture(e.pointerId);
+  const mv=ev=>{mpEl.style.left=clamp(r.left+ev.clientX-x0,0,innerWidth-r.width)+"px";mpEl.style.bottom=clamp(bt0-(ev.clientY-y0),0,innerHeight-r.height)+"px"};
+  const up=()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);mpSave()};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+});
 drawMP();drawMusicAdmin();
 /* Games load from a real address (/__g/id.html, served by sw.js) so they see a normal https page, plus an error log */
 const ERR=[];let gameUrl=null;
@@ -761,7 +802,7 @@ $("#pubnow").onclick=async()=>{
     m.textContent="Published. Visitors get it within seconds.";
   }catch(e){m.textContent="Publish failed: "+e.message}
 };
-setTheme(st.get("sx.mytheme","void"),false);applySettings();render();route();if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});loadCustom().then(loadDefaults);
+setTheme(st.get("sx.mytheme","void"),false);applySettings();render();route();if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});loadCustom().then(loadDefaults).finally(()=>setTimeout(()=>{achReady=true},1500));
 </script>
 </body>
 </html>
