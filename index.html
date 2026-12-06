@@ -147,17 +147,29 @@ html.underline .orb,html.underline .rec span{text-decoration:underline}
 body.gated{overflow:hidden}
 #ug-form{display:grid;gap:10px}#ug-form .opt{margin:0}#ug-list .row{margin:8px 0}#ug-list img{width:44px;height:44px;border-radius:8px;object-fit:cover}
 #errp{position:absolute;inset:0 0 auto 0;max-height:60%;overflow:auto;margin:0;padding:10px 14px;background:rgba(0,0,0,.9);color:#eee;font:12px/1.45 monospace;white-space:pre-wrap;z-index:3}
-#mp{position:fixed;left:92px;bottom:16px;z-index:15;width:min(420px,calc(100vw - 32px));font:12px/1.3 ui-monospace,Menlo,Consolas,monospace}
+#mp{position:fixed;left:92px;bottom:16px;z-index:15;width:min(420px,calc(100vw - 32px));font-size:12px;line-height:1.3}
 #mp[hidden],body.gated #mp{display:none}
-.mp-main{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:#0d2b2a;border:1px solid #1c4a47;color:#e8fffb;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.mp-b{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:#a8d5cf;font-size:20px;flex:none}.mp-b:hover{color:#fff}
-.mp-b svg,.mp-p svg{width:16px;height:16px;fill:currentColor}
-.mp-p{width:38px;height:38px;border-radius:10px;background:#6ee7c8;color:#07302b;display:grid;place-items:center;flex:none}
-.mp-t{flex:1;min-width:0}.mp-t b,.mp-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-t b{font-size:13px}.mp-t small{color:#7fa8a2}
-#mp-vol{width:90px;accent-color:#6ee7c8;flex:none}
-#mp-list{margin-bottom:8px;max-height:220px;overflow:auto;border-radius:14px;background:#0d2b2a;border:1px solid #1c4a47}
-#mp-list button{display:block;width:100%;padding:9px 14px;text-align:left;color:#cfeee9}#mp-list button.on{color:#6ee7c8}
+.mp-main,#mp-list{background:var(--pn);border:1px solid var(--ln);border-radius:16px;color:var(--tx);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+html[data-corners=round] :is(.mp-main,#mp-list){border-radius:28px}
+.mp-main{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.mp-b{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--mu);font-size:20px;flex:none}.mp-b:hover{color:var(--ac);background:var(--fd)}
+.mp-b svg,.mp-p svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.mp-p{width:38px;height:38px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;flex:none}
+.mp-t{flex:1;min-width:0}.mp-t b,.mp-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-t b{font-size:13px}.mp-t small{color:var(--mu)}
+#mp-vol{width:90px;accent-color:var(--ac);flex:none}
+#mp-list{margin-bottom:8px;max-height:220px;overflow:auto}
+#mp-list button{display:block;width:100%;padding:9px 14px;text-align:left;color:var(--tx)}#mp-list button:hover{background:var(--fd)}#mp-list button.on{color:var(--ac)}
 @media(max-width:720px){#mp{left:12px;bottom:76px}#mp-vol{width:60px}}
+#mp{display:flex;flex-direction:column;justify-content:flex-end}
+#mp.sized #mp-list{display:block!important;max-height:none;flex:1 1 auto;min-height:0}
+.mp-h{position:absolute;z-index:2;touch-action:none}
+.mp-h[data-e=t],.mp-h[data-e=b]{left:12px;right:12px;height:8px;cursor:ns-resize}
+.mp-h[data-e=t]{top:-4px}.mp-h[data-e=b]{bottom:-4px}
+.mp-h[data-e=l],.mp-h[data-e=r]{top:12px;bottom:12px;width:8px;cursor:ew-resize}
+.mp-h[data-e=l]{left:-4px}.mp-h[data-e=r]{right:-4px}
+.mp-h[data-e=tl],.mp-h[data-e=tr],.mp-h[data-e=bl],.mp-h[data-e=br]{width:16px;height:16px}
+.mp-h[data-e=tl]{top:-6px;left:-6px;cursor:nwse-resize}.mp-h[data-e=br]{bottom:-6px;right:-6px;cursor:nwse-resize}
+.mp-h[data-e=tr]{top:-6px;right:-6px;cursor:nesw-resize}.mp-h[data-e=bl]{bottom:-6px;left:-6px;cursor:nesw-resize}
 </style>
 </head>
 <body>
@@ -261,7 +273,7 @@ body.gated{overflow:hidden}
   </section>
   <footer>Games belong to their creators.</footer>
 </main>
-<div id="mp" hidden><div id="mp-list" hidden></div><div class="mp-main"><button class="mp-b" id="mp-prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="mp-p" id="mp-play" aria-label="Play or pause"></button><button class="mp-b" id="mp-next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="mp-t"><b id="mp-title"></b><small id="mp-sub"></small></div><input id="mp-vol" type="range" min="0" max="1" step="0.01" aria-label="Volume"><button class="mp-b" id="mp-more" aria-label="Song list" aria-expanded="false">+</button></div></div>
+<div id="mp" hidden><div class="mp-h" data-e="t"></div><div class="mp-h" data-e="b"></div><div class="mp-h" data-e="l"></div><div class="mp-h" data-e="r"></div><div class="mp-h" data-e="tl"></div><div class="mp-h" data-e="tr"></div><div class="mp-h" data-e="bl"></div><div class="mp-h" data-e="br"></div><div id="mp-list" hidden></div><div class="mp-main"><button class="mp-b" id="mp-prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="mp-p" id="mp-play" aria-label="Play or pause"></button><button class="mp-b" id="mp-next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="mp-t"><b id="mp-title"></b><small id="mp-sub"></small></div><input id="mp-vol" type="range" min="0" max="1" step="0.01" aria-label="Volume"><button class="mp-b" id="mp-more" aria-label="Song list" aria-expanded="false">+</button></div></div>
 <div id="player" hidden>
   <div class="bar"><strong id="pt"></strong><button class="ghost" data-b="reload">Reload</button><button class="ghost" data-b="tab">New tab</button><button class="ghost" data-b="mus" id="musb">Music</button><button class="ghost" data-b="err" id="errb">Errors</button><button class="ghost" data-b="fs">Fullscreen</button><button class="pill" data-b="close">Close</button></div>
   <div class="stage"><div class="load" id="ld">Loading. Big games can take a minute.</div><pre id="errp" hidden></pre></div>
@@ -691,6 +703,34 @@ function cloak(){
   location.replace(CLOAK_REDIRECT);
 }
 document.addEventListener("click",e=>{if(e.target.closest("[data-x]"))cloak()});
+/* Resize the player like a window: drag any edge or corner, double-click an edge to reset */
+const mpEl=$("#mp"),MP_MIN=300,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mpSave(){const r=mpEl.getBoundingClientRect(),b={l:Math.round(r.left),b:Math.round(innerHeight-r.bottom)};if(mpEl.classList.contains("sized"))b.h=Math.round(r.height);if(mpEl.style.width)b.w=Math.round(r.width);st.set("sx.mpbox",b)}
+mpEl.addEventListener("pointerdown",e=>{
+  const hd=e.target.closest("[data-e]");if(!hd)return;e.preventDefault();
+  const d=hd.dataset.e,r=mpEl.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,bt0=innerHeight-r.bottom,barH=$(".mp-main").offsetHeight;
+  hd.setPointerCapture(e.pointerId);
+  const mv=ev=>{
+    const dx=ev.clientX-x0,dy=ev.clientY-y0;let w=r.width,l=r.left,h=r.height,bt=bt0;
+    if(d.includes("r"))w=clamp(r.width+dx,MP_MIN,innerWidth-r.left-8);
+    if(d.includes("l")){w=clamp(r.width-dx,MP_MIN,r.right-8);l=r.right-w}
+    if(d.includes("t"))h=clamp(r.height-dy,barH,innerHeight-bt0-8);
+    if(d.includes("b")){h=clamp(r.height+dy,barH,r.height+bt0);bt=bt0-(h-r.height)}
+    if(/[lr]/.test(d)){mpEl.style.width=w+"px";mpEl.style.left=l+"px"}
+    if(/[tb]/.test(d)){mpEl.classList.add("sized");mpEl.style.height=h+"px";mpEl.style.bottom=bt+"px"}
+  };
+  const up=()=>{
+    hd.removeEventListener("pointermove",mv);hd.removeEventListener("pointerup",up);hd.removeEventListener("pointercancel",up);
+    if(mpEl.classList.contains("sized")&&mpEl.offsetHeight<=barH+30){mpEl.classList.remove("sized");mpEl.style.height=""}
+    mpSave();
+  };
+  hd.addEventListener("pointermove",mv);hd.addEventListener("pointerup",up);hd.addEventListener("pointercancel",up);
+});
+mpEl.addEventListener("dblclick",e=>{if(!e.target.closest("[data-e]"))return;["width","height","left","bottom"].forEach(k=>mpEl.style[k]="");mpEl.classList.remove("sized");st.set("sx.mpbox",null)});
+{const b=st.get("sx.mpbox",null);if(b&&typeof b.l==="number"){
+  mpEl.style.left=clamp(b.l,0,innerWidth-120)+"px";mpEl.style.bottom=clamp(b.b,0,innerHeight-80)+"px";
+  if(b.w)mpEl.style.width=clamp(b.w,MP_MIN,innerWidth-16)+"px";
+  if(b.h){mpEl.classList.add("sized");mpEl.style.height=clamp(b.h,64,innerHeight-16)+"px"}}}
 drawMP();drawMusicAdmin();
 /* Games load from a real address (/__g/id.html, served by sw.js) so they see a normal https page, plus an error log */
 const ERR=[];let gameUrl=null;
