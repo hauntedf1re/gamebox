@@ -494,11 +494,9 @@ onSubmit("#addf",e=>{
   let u=$("#su").value.trim();if(!/^https?:\/\//i.test(u))u="https://"+u;
   try{u=new URL(u).href}catch{return $("#msg").textContent="That address is not valid."}
   const n=$("#sn").value.trim();if(!n)return;
-  sites.push([n,u]);st.set("gb.sites",sites);e.target.reset();$("#msg").textContent="";drawSites();
-});
-drawSites();
-
-/* YouTube: official embedded player */
+/* GameBox same-origin proxy launcher. */
+const launchProxy=()=>location.assign("/browser/");
+$("#ut").onclick=launchProxy;
 function videoId(t){
   t=t.trim();if(/^[\w-]{11}$/.test(t))return t;
   try{
