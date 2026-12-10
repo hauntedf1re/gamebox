@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/browser",
+      "destination": "https://gamebox-proxy-production.up.railway.app/"
+    },
+    {
+      "source": "/browser/:path*",
+      "destination": "https://gamebox-proxy-production.up.railway.app/:path*"
+    }
+  ]
+}

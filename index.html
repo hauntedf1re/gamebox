@@ -466,12 +466,8 @@ $("#snowon").checked=snow;$("#snowon").onchange=e=>{snow=e.target.checked;st.set
 /* Clear any API key saved by an earlier version */
 try{localStorage.removeItem("gb.key");localStorage.removeItem("gb.model")}catch{}
 
-/* GameBox same-tab proxy launcher (Railway). */
-const PROXY_URL="https://gamebox-proxy-production.up.railway.app/";
-const launchProxy=()=>{
-  const returnUrl=location.origin+location.pathname+location.search;
-  location.assign(PROXY_URL+"?return="+encodeURIComponent(returnUrl));
-};
+/* GameBox same-origin proxy launcher. Vercel rewrites /browser/* to Railway. */
+const launchProxy=()=>location.assign("/browser/");
 $("#ut").onclick=launchProxy;
 const openProxy=()=>{if(location.hash==="#browser")launchProxy()};
 addEventListener("hashchange",openProxy);openProxy();
