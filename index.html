@@ -279,9 +279,8 @@ img.mark{display:block;width:40px;height:40px;object-fit:cover;background:#000;p
   </section>
   <section id="v-browser" class="wrap panel" hidden>
     <h2>Proxy Browser</h2>
-    
-    <div class="row"><button type="button" class="ghost" id="ut">Open proxy in new tab</button><button type="button" class="ghost" id="ufs">Fullscreen</button></div>
-    <iframe id="site" title="GameBox proxy browser" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p class="mu">Launch the proxy in this tab. Press Escape on the proxy page to return to GameBox.</p>
+    <div class="row"><button type="button" class="ghost" id="ut">Launch Proxy</button></div>
   </section>
   <section id="v-youtube" class="yt" hidden>
     <h2>YouTube</h2>
@@ -467,12 +466,15 @@ $("#snowon").checked=snow;$("#snowon").onchange=e=>{snow=e.target.checked;st.set
 /* Clear any API key saved by an earlier version */
 try{localStorage.removeItem("gb.key");localStorage.removeItem("gb.model")}catch{}
 
-/* GameBox self-hosted proxy browser (Railway). The proxy's own UI handles URL navigation. */
+/* GameBox same-tab proxy launcher (Railway). */
 const PROXY_URL="https://gamebox-proxy-production.up.railway.app/";
-const openProxy=()=>{if(location.hash==="#browser"&&!$("#site").getAttribute("src"))$("#site").src=PROXY_URL};
+const launchProxy=()=>{
+  const returnUrl=location.origin+location.pathname+location.search;
+  location.assign(PROXY_URL+"?return="+encodeURIComponent(returnUrl));
+};
+$("#ut").onclick=launchProxy;
+const openProxy=()=>{if(location.hash==="#browser")launchProxy()};
 addEventListener("hashchange",openProxy);openProxy();
-$("#ut").onclick=()=>window.open(PROXY_URL,"_blank","noopener,noreferrer");
-$("#ufs").onclick=()=>$("#site").requestFullscreen?.();
 
 /* Admin: change the code here. Anyone who reads this file can see it. */
 const ADMIN_CODE="676";
@@ -483,7 +485,7 @@ function drawSites(){
     if(!/^https?:\/\//i.test(u))return;
     const r=document.createElement("p"),t=document.createElement("span"),x=document.createElement("button");
     r.className="row";t.textContent=n+" ("+u+")";x.className="ghost";x.textContent="Remove";
-    x.onclick=()=>{sites.splice(i,1);st.set("gb.sites",sites);$("#site").src="https://www.google.com/webhp?igu=1";drawSites()};
+    x.onclick=()=>{sites.splice(i,1);st.set("gb.sites",sites);drawSites()};
     r.append(t,x);$("#vlist").append(r);
   });
 }
