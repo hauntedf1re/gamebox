@@ -386,7 +386,7 @@ function launch(g){
 }
 function shut(){cur=null;pushed=false;$("#frame")?.remove();$("#player").hidden=true;document.body.classList.remove("lock")}
 function play(id){if(location.hash==="#"+id)return launch(G.find(g=>g.id===id));pushed=true;location.hash=id}
-function route(){if(!unlocked)return view('home');const h=location.hash.slice(1),g=G.find(x=>x.id===h);if(g)return launch(g);shut();view(VIEWS.includes(h)?h:"home")}
+function route(){const h=location.hash.slice(1),g=G.find(x=>x.id===h);if(g)return launch(g);shut();view(VIEWS.includes(h)?h:"home")}
 function closeG(){if(pushed)history.back();else{history.replaceState(null,"",location.pathname+location.search);shut()}}
 const act={
   reload(){$("#ld").classList.remove("done");mount(cur)},
