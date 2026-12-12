@@ -1,0 +1,5 @@
+import { put } from "@vercel/blob";
+import { authed } from "./_auth.js";
+const base=()=>String(process.env.BLOB_BASE_URL||"").replace(/\/$/,"");const path="analytics/plays.json";
+async function read(){const b=base();if(!b)return {};const r=await fetch(b+"/"+path+"?t="+Date.now());if(r.status===404)return {};if(!r.ok)throw Error();return r.json()}
+export default async function handler(req,res){try{if(req.method!=="POST")return res.status(405).end();const b=req.body||{};if(b.action==="stats"){if(!(await authed(req,res)))return;return res.json(await read())}if(b.action!=="play")return res.status(400).json({error:"Bad request."});if(!/^[a-z0-9-]{1,64}$/.test(b.game||""))return res.status(400).end();if(!base())return res.status(500).end();const d=await read(),day=new Date().toISOString().slice(0,10);d.total=(d.total||0)+1;d.games=d.games||{};d.games[b.game]=(d.games[b.game]||0)+1;d.days=d.days||{};d.days[day]=(d.days[day]||0)+1;await put(path,JSON.stringify(d),{access:"public",contentType:"application/json",addRandomSuffix:false,allowOverwrite:true});return res.json({ok:true})}catch{return res.status(500).json({error:"Analytics unavailable."})}}
