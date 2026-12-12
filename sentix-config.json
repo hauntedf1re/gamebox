@@ -17,5 +17,11 @@
   },
   "theme": "void",
   "snow": true,
-  "sites": []
+  "sites": [],
+  "features": {
+    "challenges": [],
+    "maintenance": false,
+    "cursors": [],
+    "profiles": []
+  }
 }
