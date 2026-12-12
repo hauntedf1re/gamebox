@@ -22,7 +22,7 @@ async function read(u) {
   if (!r.ok) throw new Error("storage " + r.status);
   return r.json();
 }
-const write = (u, rec) => put(path(u), JSON.stringify(rec), { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
+const write = (u, rec) => put(path(u), JSON.stringify(rec), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
 function clean(d) {
   const o = {}; let n = 0, size = 0;
   if (!d || typeof d !== "object") return o;
