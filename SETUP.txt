@@ -1,0 +1,7 @@
+Sentix / GameBox deployment
+
+Deploy the whole folder contents to the existing Vercel project. The account system and publish-password prompt have been removed. Admin unlock code: 915. Uploads and Publish Live do not ask for a password.
+
+The admin panel includes the daily challenge editor (14 weekly slots), custom cursor uploads, maintenance mode, game analytics, game uploads, and music uploads. Uploads are sent directly to the API; click Publish Live to publish the updated configuration.
+
+Keep your existing sentix-config.json / published Blob data intact when deploying so your existing daily challenge data is not overwritten. Ratings and analytics use Vercel Blob storage.
